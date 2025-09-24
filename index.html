@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Word Blocks Duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <div class="portraits" aria-hidden="true">
+    <img class="left"  src="images/first_p.png"  alt="">
+    <img class="right" src="images/second_p.png" alt="">
+  </div>
+
+  <div id="centerUI">
+    <div class="row">
+      <div id="roundPill" class="pill">Раунд: <b id="roundNum">1</b></div>
+    </div>
+    <div id="log"></div>
+  </div>
+
+  <div id="left"  class="side left">
+    <div class="hud">
+      <div class="name">Такеши</div>
+      <div class="hpbar"><div id="hpfill0" class="hpfill" style="width:100%"></div></div>
+      <div class="hptext"><span id="hp0">100</span> / 100 HP</div>
+      <div class="effects" id="eff0"></div>
+
+      <!-- АКТИВНАЯ зона -->
+      <div class="activeZone" id="activeZone0">
+        <div class="slots" id="slots0">
+          <div class="slot" data-accept="mult"   data-owner="0" data-slot="mult"></div>
+          <div class="slot" data-accept="status" data-owner="0" data-slot="status"></div>
+          <div class="slot" data-accept="action" data-owner="0" data-slot="action"></div>
+          <div class="slot" data-accept="buff"   data-owner="0" data-slot="buff"></div>
+        </div>
+        <div class="btns" id="btns0">
+          <button id="done0" disabled>Готово</button>
+          <button id="pass0" class="secondary" disabled>Передать очередь</button>
+        </div>
+        <div class="cards" id="hand0"></div>
+      </div>
+
+      <!-- ОЖИДАНИЕ -->
+      <div class="waiting" id="wait0">Ожидание…</div>
+    </div>
+    <div id="bubble0" class="bubble bubble-a"></div>
+  </div>
+
+  <div id="right" class="side right">
+    <div class="hud">
+      <div class="name">Мицуки</div>
+      <div class="hpbar"><div id="hpfill1" class="hpfill" style="width:100%"></div></div>
+      <div class="hptext"><span id="hp1">100</span> / 100 HP</div>
+      <div class="effects" id="eff1"></div>
+
+      <!-- АКТИВНАЯ зона -->
+      <div class="activeZone" id="activeZone1">
+        <div class="slots" id="slots1">
+          <div class="slot" data-accept="mult"   data-owner="1" data-slot="mult"></div>
+          <div class="slot" data-accept="status" data-owner="1" data-slot="status"></div>
+          <div class="slot" data-accept="action" data-owner="1" data-slot="action"></div>
+          <div class="slot" data-accept="buff"   data-owner="1" data-slot="buff"></div>
+        </div>
+        <div class="btns" id="btns1">
+          <button id="done1" disabled>Готово</button>
+          <button id="pass1" class="secondary" disabled>Передать очередь</button>
+        </div>
+        <div class="cards" id="hand1"></div>
+      </div>
+
+      <!-- ОЖИДАНИЕ -->
+      <div class="waiting" id="wait1">Ожидание…</div>
+    </div>
+    <div id="bubble1" class="bubble bubble-b"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div id="turnOverlay"></div>
+
+  <!-- Музыка -->
+  <audio id="bgm" src="music/main_theme.mp3" loop></audio>
+
+  <!-- Фейд и синематик -->
+  <div id="blackout"></div>
+  <div id="cinematicWrap">
+    <video id="cinematic" preload="auto"></video>
+  </div>
+  <div id="cineTitle"></div>
+</div>
+
+<script src="game.js" defer></script>
+</body>
+</html>
