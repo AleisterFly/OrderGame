@@ -324,10 +324,10 @@ function checkVictory() {
 /* ---------- Диалоги по раундам ---------- */
 const DIALOGUE_SEQUENCES = [
   [
-    {p:1, text:"..."},
-    {p:1, text:"Твой стиль... В нем нет ни капли чести. Сестрёнка."},
-    {p:2, text:"Честь? Забавно слышать от того, кто нарушил клятву, данную под кровавой луной... братик."},
-    {p:1, text:"Что?.. О чем ты говоришь?!"},
+    {"p": 1, "text": "..."},
+    {"p": 1, "text": "Твой стиль... В нем нет ни капли чести. Сестрёнка."},
+    {"p": 2, "text": "Честь? Забавно слышать от того, кто нарушил клятву, данную под кровавой луной... братик."},
+    {"p": 1, "text": "Что?.. О чем ты говоришь?!"},
   ],
   [
     {p:2, text:"Ты поклялся защищать нашу деревню, а затем просто ушёл, обрекая её на смерть!"},
@@ -344,7 +344,7 @@ const DIALOGUE_SEQUENCES = [
     {p:1, text:"Но если Демон это я, почему ты не убила меня тогда?"},
     {p:2, text:"Ха-ха, смерть это слишком просто для такого как ты. Я заставлю тебя страдать."},
     {p:1, text:"Если же я исчадие Ада, то почему именно ты убила нашу маму?"},
-    {p:2, text:"Многие пытались её убить. С тех пор, как она поглатила Чёрную Эссенцию."},
+    {p:2, text:"Многие пытались её убить. С тех пор, как она поглотила Чёрную Эссенцию."},
     {p:2, text:"Я всего-лишь защищала наш народ."},
   ],
   [
@@ -380,10 +380,7 @@ const DIALOGUE_SEQUENCES = [
     {p:1, text:"АКИКО!"},
     {p:2, text:"Наконец-то ты всё понял. Всё, кроме одного..."},
     {p:2, text:"ТЫ И ЕСТЬ АКИКО, БРАТИК!"},
-  ],
-  [
-    {p:2, text:"Извинения подождут. У нас есть мир, который нужно спасать. И бог, которого нужно свергнуть."},
-    {p:1, text:"Тогда... давай покажем ему истинную силу нашего клана!"},
+    {p:1, text:"Неееееееееееет!"},
   ],
 ];
 let dialogueIndex = 0;
@@ -425,7 +422,6 @@ async function bubblesSequence(){
 
     stopVoice();
     voice.src = `seyu/${voiceIndex}.mp3`;
-    console.log("FUCK");
     console.log(voiceIndex)
     voiceIndex++;
     voice.play().catch(()=>{});
@@ -458,6 +454,7 @@ async function playCinematic(){
   const v=ui.cvid, title=ui.cineTitle;
   const who = Math.random()<0.5 ? 0 : 1;
   const slots = state.players[who].slots || {};
+
   const actionKey = detectAction(slots);
   const file = `cinematics/${who+1}_${actionKey}.mp4`;
 
@@ -468,6 +465,17 @@ async function playCinematic(){
   v.currentTime=0;
   try{ await v.play(); }catch(e){}
   const tId = setTimeout(()=>{ title.classList.add('show'); }, 2000);
+
+
+  let charName = "";
+
+  if(who == 0){
+    charName = "takeshi";
+  } else {
+    charName = "mitsuki";
+  }
+
+  await playSlotSoundsSequential(charName, slots);
 
   await new Promise(res=>{ v.onended=()=>res(); });
 
@@ -491,7 +499,7 @@ async function preResolveThenResolve(){
   // теперь игроки видят поле, и пойдут анимации HP/эффектов
   await resolveRoundAnimated();
 
-  await sleep(2000);
+  await sleep(1000);
   await bubblesSequence();
 
   if(!gameOver){
@@ -527,6 +535,8 @@ async function resolveRoundAnimated(){
   // логируем исходные действия
   appendLog(`<span class="tiny">🎲 ${A.name} использует ${A.slots.action||"—"} (урон ${a.dmg||0}, защита ${a.defense||0})</span>`);
   appendLog(`<span class="tiny">🎲 ${B.name} использует ${B.slots.action||"—"} (урон ${b.dmg||0}, защита ${b.defense||0})</span>`);
+
+  await portraitsClash();
 
   // урон по Игроку A
   if(Bout > 0){
@@ -727,3 +737,51 @@ window.addEventListener('resize',      globalHideHandler, {passive:true});
 window.addEventListener('keydown', (e)=>{
   if(e.key === 'Escape') hideHint();
 });
+
+async function portraitsClash(){
+  return new Promise((resolve)=>{
+    const wrap = document.querySelector('.portraits');
+    const fx   = document.getElementById('clashFx');
+    if(!wrap){ resolve(); return; }
+
+    const onEnd = () => {
+      wrap.removeEventListener('animationend', onEnd);
+      wrap.classList.remove('duel');
+      resolve();
+    };
+    wrap.addEventListener('animationend', onEnd, { once:true });
+
+    // старт рывка
+    wrap.classList.add('duel');
+
+    // вспышка в момент "столкновения"
+    // тайминги синхронизированы с 40–60% длительности (600 мс)
+    setTimeout(()=> fx && fx.classList.add('show'), 230);
+    
+    playSound("slash.mp3");
+
+    setTimeout(()=> fx && fx.classList.remove('show'), 460);
+  });
+}
+
+function playSound(src){
+  const a = new Audio("sfx/" + src);
+  a.play().catch(()=>{});
+}
+
+function playSoundAwait(src){
+  return new Promise(res => {
+    const a = new Audio("sfx/" + src);
+    a.addEventListener('ended', res, { once:true });
+    a.play().catch(res);
+  });
+}
+
+async function playSlotSoundsSequential(charName, slots){
+  const order = ["mult","status","action","buff"];
+  for (const key of order){
+    const text = (slots[key] || "").toLowerCase().replace(/\s+/g,'');
+    if (!text) continue;
+    await playSoundAwait(charName + "/" + text + ".mp3");
+  }
+}

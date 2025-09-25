@@ -285,3 +285,49 @@ button:disabled{opacity:.4;cursor:not-allowed}
   white-space: pre-wrap;
 }
 
+/* --- Встречный рывок портретов + вспышка --- */
+.portraits.duel img.left{
+  animation: dashLeft 600ms ease-in-out both;
+}
+.portraits.duel img.right{
+  animation: dashRight 600ms ease-in-out both;
+}
+
+@keyframes dashLeft{
+  0%   { transform: translateX(0) scaleX(-1); }
+  40%  { transform: translateX(60vw) scaleX(-1); }
+  60%  { transform: translateX(60vw) scaleX(-1); } /* пауза в столкновении */
+  100% { transform: translateX(0) scaleX(-1); }
+}
+@keyframes dashRight{
+  0%   { transform: translateX(0); }
+  40%  { transform: translateX(-60vw); }
+  60%  { transform: translateX(-60vw); }
+  100% { transform: translateX(0); }
+}
+
+/* Вспышка/молния в центре */
+.clashFx{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42vmin;
+  height: 42vmin;
+  transform: translate(-50%, -50%) scale(.8);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 5;
+  background:
+    radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,.75) 35%, rgba(255,255,255,.25) 55%, rgba(255,255,255,0) 70%),
+    radial-gradient(closest-side, rgba(255,255,255,.25), rgba(255,255,255,0) 60%);
+  filter: blur(1px) drop-shadow(0 0 24px rgba(255,255,255,.55)) drop-shadow(0 0 60px rgba(255,255,255,.35));
+}
+.clashFx.show{
+  animation: clashFlash 220ms ease-out forwards;
+}
+@keyframes clashFlash{
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
+  40%  { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
